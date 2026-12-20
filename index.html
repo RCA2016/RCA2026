@@ -5,136 +5,349 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>医药下单助手</title>
 <style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:#f2f5f8; color:#1f2d3d; font-size:15px; line-height:1.5; }
-  .wrap { max-width:640px; margin:0 auto; padding:12px 12px 40px; }
-  .card { background:#fff; border-radius:12px; padding:14px; margin-bottom:12px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
-  h1 { font-size:18px; margin:0 0 4px; }
-  h2 { font-size:16px; margin:0 0 10px; }
-  .sub { font-size:12px; color:#8a94a6; }
-  .tabbar { display:flex; background:#fff; border-radius:12px; overflow:hidden; margin-bottom:12px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
-  .tabbar button { flex:1; border:0; background:#fff; padding:12px 4px; font-size:14px; color:#5a6678; cursor:pointer; }
-  .tabbar button.active { background:#1a7f5a; color:#fff; font-weight:600; }
-  .btn { border:0; border-radius:9px; padding:11px 14px; font-size:15px; cursor:pointer; font-weight:600; }
-  .btn-primary { background:#1a7f5a; color:#fff; }
-  .btn-ghost { background:#eef2f6; color:#3a4757; }
-  .btn-danger { background:#fdecec; color:#c0392b; }
-  .btn-sm { padding:7px 10px; font-size:13px; border-radius:7px; }
-  .btn-block { width:100%; }
-  input,select,textarea { width:100%; padding:10px 11px; border:1px solid #d8dee8; border-radius:9px; font-size:15px; font-family:inherit; background:#fff; color:#1f2d3d; margin-bottom:8px; }
-  textarea { min-height:64px; resize:vertical; }
-  label { display:block; font-size:13px; color:#5a6678; margin-bottom:3px; }
-  .row { display:flex; gap:8px; }
-  .row > * { flex:1; }
-  .med-item,.order-item { border:1px solid #e6ebf2; border-radius:10px; padding:10px; margin-bottom:8px; background:#fafcfe; }
-  .med-title { font-weight:600; font-size:15px; }
-  .med-meta { font-size:12px; color:#8a94a6; margin-top:2px; }
-  .med-actions { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
-  .price { color:#c0392b; font-weight:700; }
-  .empty { text-align:center; color:#a0aab8; padding:20px 0; font-size:14px; }
-  .toast { position:fixed; left:50%; bottom:30px; transform:translateX(-50%); background:rgba(0,0,0,.82); color:#fff; padding:9px 16px; border-radius:20px; font-size:13px; opacity:0; transition:opacity .25s; pointer-events:none; z-index:99; }
-  .toast.show { opacity:1; }
-  .hidden { display:none !important; }
-  .qty { display:flex; align-items:center; gap:8px; }
-  .qty button { width:30px; height:30px; border-radius:50%; border:1px solid #d8dee8; background:#fff; font-size:17px; cursor:pointer; }
-  .qty span { min-width:26px; text-align:center; font-weight:600; }
-  .badge { background:#1a7f5a; color:#fff; border-radius:10px; padding:1px 7px; font-size:11px; margin-left:4px; }
-  .link-box { background:#eef7f3; border:1px dashed #1a7f5a; border-radius:9px; padding:10px; font-size:12px; word-break:break-all; }
-  .search { margin-bottom:8px; }
-  .topbar { display:flex; justify-content:space-between; align-items:center; }
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: #0f172a;
+  --text2: #64748b;
+  --border: #e2e8f0;
+  --danger: #dc2626;
+  --success: #16a34a;
+  --price: #dc2626;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin:0; padding:0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.5;
+  padding-bottom: 76px;
+}
+.hidden { display: none !important; }
+.container { max-width: 640px; margin: 0 auto; padding: 12px; }
+
+/* 顶部标题 */
+.app-header {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff; padding: 16px 16px 14px;
+}
+.app-header .header-title { font-size: 18px; font-weight: 700; }
+.app-header .header-sub { font-size: 12px; opacity: .85; margin-top: 2px; }
+
+/* 统计卡片 */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.stat { background: var(--card); border-radius: 12px; padding: 12px 6px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.05); }
+.stat .num { font-size: 20px; font-weight: 700; color: var(--primary); }
+.stat .label { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+/* 工具栏 */
+.toolbar { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; }
+.search-box {
+  flex: 1; display: flex; align-items: center; background: var(--card);
+  border: 1px solid var(--border); border-radius: 10px; padding: 0 10px;
+}
+.search-box svg { width: 18px; height: 18px; color: var(--text2); flex-shrink: 0; }
+.search-box input { border: 0; outline: 0; padding: 11px 8px; font-size: 14px; width: 100%; background: transparent; color: var(--text); }
+.btn-add {
+  background: var(--primary); color: #fff; border: 0; border-radius: 10px;
+  padding: 11px 14px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.btn-refresh {
+  background: var(--card); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer;
+}
+
+/* 药品卡片 */
+.med-card {
+  background: var(--card); border-radius: 12px; padding: 12px;
+  margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+}
+.med-info { min-width: 0; flex: 1; }
+.med-name { font-size: 15px; font-weight: 600; color: var(--text); word-break: break-all; }
+.med-spec { font-size: 12px; color: var(--text2); margin-top: 2px; word-break: break-all; }
+.med-price { font-size: 16px; font-weight: 700; color: var(--price); margin-top: 6px; }
+.tag {
+  display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 5px;
+  background: #eff6ff; color: var(--primary); margin-top: 5px;
+}
+.med-ops { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+.op-btn {
+  border: 0; border-radius: 7px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+}
+.op-edit { background: #eff6ff; color: var(--primary); }
+.op-del { background: #fef2f2; color: var(--danger); }
+
+/* 订单卡片 */
+.order-card {
+  background: var(--card); border-radius: 12px; padding: 12px;
+  margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.order-head { display: flex; justify-content: space-between; align-items: center; }
+.order-doctor { font-weight: 600; font-size: 15px; }
+.order-time { font-size: 11px; color: var(--text2); }
+.order-items { font-size: 13px; color: var(--text); margin: 6px 0; line-height: 1.7; }
+.order-remark { font-size: 12px; color: var(--text2); }
+.order-total { font-size: 15px; font-weight: 700; color: var(--price); margin-top: 6px; }
+.order-del { margin-top: 8px; }
+
+/* 空状态 */
+.empty { text-align: center; color: #94a3b8; padding: 36px 0; font-size: 14px; }
+
+/* 底部导航 */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--card); border-top: 1px solid var(--border);
+  display: flex; height: 60px; z-index: 50;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bottom-nav button {
+  flex: 1; border: 0; background: transparent; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; font-size: 11px; color: var(--text2);
+}
+.bottom-nav button svg { width: 22px; height: 22px; }
+.bottom-nav button.active { color: var(--primary); font-weight: 600; }
+
+/* 页面标题 */
+.page-title { font-size: 16px; font-weight: 700; }
+.page-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.sub { font-size: 12px; color: var(--text2); }
+
+/* 卡片盒子 */
+.card-box {
+  background: var(--card); border-radius: 12px; padding: 14px;
+  margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.link-box {
+  background: #f8fafc; border: 1px dashed var(--primary); border-radius: 9px;
+  padding: 10px; font-size: 12px; word-break: break-all; margin-top: 8px; color: var(--text);
+}
+
+/* 按钮 */
+.btn { border: 0; border-radius: 10px; padding: 11px 14px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-ghost { background: #eef2f6; color: #334155; }
+.btn-block { width: 100%; }
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; }
+
+/* 医生端底部结算条 */
+.doc-bar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--card); border-top: 1px solid var(--border);
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; justify-content: space-between;
+  z-index: 50; max-width: 640px; margin: 0 auto;
+}
+.doc-bar-label { font-size: 12px; color: var(--text2); }
+.doc-bar-total { font-size: 18px; font-weight: 700; color: var(--price); }
+
+/* 数量选择 */
+.qty-control { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.qty-control button {
+  width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--card); font-size: 17px; color: var(--text); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.qty-control span { min-width: 24px; text-align: center; font-weight: 600; font-size: 15px; }
+
+/* 弹窗 */
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(15,23,42,.5);
+  z-index: 100; display: none; align-items: flex-end; justify-content: center;
+}
+.modal-mask.show { display: flex; }
+.modal {
+  background: var(--card); width: 100%; max-width: 640px;
+  border-radius: 16px 16px 0 0; padding: 16px;
+  max-height: 88vh; overflow-y: auto;
+  animation: slideUp .22s ease-out;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; text-align: center; }
+.field { margin-bottom: 10px; }
+.field label { display: block; font-size: 13px; color: var(--text2); margin-bottom: 4px; }
+.field input, .field textarea {
+  width: 100%; padding: 10px 11px; border: 1px solid var(--border); border-radius: 9px;
+  font-size: 15px; font-family: inherit; background: #fff; color: var(--text); outline: none;
+}
+.field textarea { min-height: 60px; resize: vertical; }
+.field-row { display: flex; gap: 10px; }
+.field-row > div { flex: 1; }
+.modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+/* Toast */
+.toast {
+  position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%);
+  background: rgba(15,23,42,.9); color: #fff; padding: 9px 16px; border-radius: 20px;
+  font-size: 13px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 200;
+}
+.toast.show { opacity: 1; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div id="loading" class="card">加载中…</div>
 
-  <div id="adminView" class="hidden">
-    <div class="card"><h1>医药下单助手 · 主控台</h1><div class="sub">药品与订单云端同步，订单自动刷新</div></div>
-    <div class="tabbar">
-      <button id="tabMed" class="active" onclick="switchTab('med')">药品管理</button>
-      <button id="tabOrder" onclick="switchTab('order')">查看订单</button>
-      <button id="tabLink" onclick="switchTab('link')">分享链接</button>
+<div id="loading" class="container" style="padding-top:40px;text-align:center;color:#64748b">加载中…</div>
+
+<!-- ============ 管理员端 ============ -->
+<div id="adminApp" class="hidden">
+  <header class="app-header">
+    <div class="header-title">医药下单助手</div>
+    <div class="header-sub">主控台 · 云端同步</div>
+  </header>
+
+  <div class="container">
+    <!-- 药品页 -->
+    <div id="pageMed">
+      <div class="stats">
+        <div class="stat"><div class="num" id="statMeds">0</div><div class="label">药品总数</div></div>
+        <div class="stat"><div class="num" id="statOrders">0</div><div class="label">订单总数</div></div>
+        <div class="stat"><div class="num" id="statToday">0</div><div class="label">今日订单</div></div>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+          <input id="medSearch" placeholder="搜索药品名称…" oninput="renderMeds()">
+        </div>
+        <button class="btn-add" onclick="openMedModal()">+ 添加</button>
+      </div>
+      <div id="medList"></div>
     </div>
 
-    <div id="medPanel">
-      <div class="card">
-        <h2>➕ 添加 / 编辑药品</h2>
-        <input type="hidden" id="editId">
-        <label>药品名称 *</label><input id="medName" placeholder="如：阿莫西林胶囊">
-        <div class="row">
-          <div><label>规格</label><input id="medSpec" placeholder="0.25g×24粒"></div>
-          <div><label>单价（元）</label><input id="medPrice" type="number" step="0.01" placeholder="18.00"></div>
-        </div>
-        <label>生产厂家 / 备注</label><input id="medNote" placeholder="选填">
-        <div class="row">
-          <button class="btn btn-primary" onclick="saveMed()">保存</button>
-          <button class="btn btn-ghost" onclick="resetMedForm()">清空</button>
-        </div>
+    <!-- 订单页 -->
+    <div id="pageOrder" class="hidden">
+      <div class="page-title-row">
+        <div class="page-title">订单列表</div>
+        <button class="btn-refresh" onclick="loadOrders(false)">刷新</button>
       </div>
-      <div class="card">
-        <h2>药品列表 <span class="badge" id="medCount">0</span></h2>
-        <input id="medSearch" class="search" placeholder="搜索药品名称…" oninput="renderMeds()">
-        <div id="medList"></div>
-      </div>
+      <div class="sub" style="margin-bottom:10px">每 10 秒自动刷新</div>
+      <div id="orderList"></div>
     </div>
 
-    <div id="orderPanel" class="hidden">
-      <div class="card">
-        <div class="topbar">
-          <h2 style="margin:0">订单列表 <span class="badge" id="orderCount">0</span></h2>
-          <button class="btn btn-ghost btn-sm" onclick="loadOrders(false)">刷新</button>
-        </div>
-        <div class="sub" style="margin-top:6px">每 10 秒自动刷新</div>
-        <div id="orderList" style="margin-top:10px"></div>
-      </div>
-    </div>
-
-    <div id="linkPanel" class="hidden">
-      <div class="card">
-        <h2>🔗 发给医生的下单链接</h2>
-        <p class="sub">医生打开看到的是云端最新药品，你改药品后无需重发链接。</p>
+    <!-- 分享页 -->
+    <div id="pageLink" class="hidden">
+      <div class="page-title" style="margin-bottom:10px">分享给医生</div>
+      <div class="card-box">
+        <div class="sub">医生下单链接</div>
         <div class="link-box" id="shareLinkBox"></div>
         <div class="row" style="margin-top:10px">
           <button class="btn btn-primary" onclick="copyShareLink()">复制链接</button>
           <button class="btn btn-ghost" onclick="openShareLink()">预览</button>
         </div>
-        <p class="sub" style="margin-top:10px">微信推送：医生提交订单后，通过 Pushplus 推送到你的微信（需在代码顶部填 token）。</p>
+        <p class="sub" style="margin-top:10px">医生打开看到云端最新药品，你改药品后无需重发链接。</p>
+      </div>
+      <div class="card-box">
+        <div class="sub" style="font-weight:600;color:#0f172a;margin-bottom:4px">微信推送</div>
+        <p class="sub">医生提交订单后，Pushplus 会推送到你的微信。请确认代码顶部已填 PUSHPLUS_TOKEN。</p>
       </div>
     </div>
   </div>
 
-  <div id="doctorView" class="hidden">
-    <div class="card"><h1>选药下单</h1><div class="sub">提交后销售会收到订单</div></div>
-    <div class="card">
-      <div class="topbar" style="margin-bottom:8px">
-        <input id="docSearch" class="search" style="margin:0" placeholder="搜索药品名称…" oninput="renderDoctorMeds()">
-        <button class="btn btn-ghost btn-sm" onclick="refreshDoctorMeds()">刷新</button>
+  <!-- 底部导航 -->
+  <nav class="bottom-nav">
+    <button id="navMed" class="active" onclick="switchTab('med')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      药品
+    </button>
+    <button id="navOrder" onclick="switchTab('order')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      订单
+    </button>
+    <button id="navLink" onclick="switchTab('link')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>
+      分享
+    </button>
+  </nav>
+</div>
+
+<!-- ============ 医生端 ============ -->
+<div id="doctorApp" class="hidden">
+  <header class="app-header">
+    <div class="header-title">选药下单</div>
+    <div class="header-sub">选择药品后提交订单</div>
+  </header>
+  <div class="container">
+    <div class="search-box" style="margin-bottom:12px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      <input id="docSearch" placeholder="搜索药品名称…" oninput="renderDoctorMeds()">
+    </div>
+    <div id="docMedList"></div>
+  </div>
+  <div class="doc-bar">
+    <div>
+      <div class="doc-bar-label">已选 <span id="docCount">0</span> 种</div>
+      <div class="doc-bar-total" id="docTotal">￥0.00</div>
+    </div>
+    <button class="btn btn-primary" onclick="openSubmitModal()">提交订单</button>
+  </div>
+</div>
+
+<!-- ============ 药品编辑弹窗 ============ -->
+<div class="modal-mask" id="medModal">
+  <div class="modal">
+    <div class="modal-title" id="medModalTitle">添加药品</div>
+    <input type="hidden" id="editId">
+    <div class="field">
+      <label>药品名称 *</label>
+      <input id="medName" placeholder="如：阿莫西林胶囊">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>规格</label>
+        <input id="medSpec" placeholder="0.25g×24粒">
       </div>
-      <div id="docMedList"></div>
+      <div class="field">
+        <label>单价（元）</label>
+        <input id="medPrice" type="number" step="0.01" placeholder="18.00">
+      </div>
     </div>
-    <div class="card">
-      <h2>下单信息</h2>
-      <label>医生姓名 / 诊所 *</label><input id="docName" placeholder="如：张医生 / XX诊所">
-      <label>联系电话</label><input id="docPhone" placeholder="选填">
-      <label>备注</label><textarea id="docRemark" placeholder="选填"></textarea>
+    <div class="field">
+      <label>用途</label>
+      <input id="medUse" placeholder="如：呼吸道感染 / 消炎">
     </div>
-    <div class="card">
-      <h2>订单汇总</h2>
-      <div id="docSummary" class="sub">尚未选择药品</div>
-      <div style="margin-top:8px;font-size:16px">合计：<span class="price" id="docTotal">￥0.00</span></div>
+    <div class="field">
+      <label>生产厂家 / 备注</label>
+      <input id="medNote" placeholder="选填">
     </div>
-    <div class="card">
-      <button class="btn btn-primary btn-block" onclick="submitDoctorOrder()">提交订单</button>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-block" onclick="closeMedModal()">取消</button>
+      <button class="btn btn-primary btn-block" onclick="saveMed()">保存</button>
     </div>
   </div>
 </div>
+
+<!-- ============ 医生提交弹窗 ============ -->
+<div class="modal-mask" id="submitModal">
+  <div class="modal">
+    <div class="modal-title">填写下单信息</div>
+    <div class="field">
+      <label>医生姓名 / 诊所 *</label>
+      <input id="docName" placeholder="如：张医生 / XX诊所">
+    </div>
+    <div class="field">
+      <label>联系电话</label>
+      <input id="docPhone" placeholder="选填">
+    </div>
+    <div class="field">
+      <label>备注</label>
+      <textarea id="docRemark" placeholder="选填，如配送要求"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-block" onclick="closeSubmitModal()">取消</button>
+      <button class="btn btn-primary btn-block" onclick="submitDoctorOrder()">确认提交</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
-/* ================= 配置区：换成你自己的 ================= */
-const SUPABASE_URL = 'https://xclyrlmtugivyszyftnl.supabase.co';
+/* ================= 配置区 ================= */
+const SUPABASE_URL = 'https://xclyrimtugivyszyftnl.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_IShumn-_Z3V5Xar4CEeTHw_ELl0EscM';
-const ADMIN_KEY = 'rca2026';
+const ADMIN_KEY = 'med2026';
 const PUSHPLUS_TOKEN = '36cba0fe562c454886b927ab23ab1217';
 
 /* ================= 工具 ================= */
@@ -142,6 +355,7 @@ const $ = id => document.getElementById(id);
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),1800); }
 function money(n){ return '￥'+(Number(n)||0).toFixed(2); }
 function esc(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
 /* ================= Supabase 请求 ================= */
 async function sb(path, opts={}){
@@ -167,20 +381,20 @@ const key = params.get('key');
 
 if(role === 'doctor'){
   document.title = '选药下单';
-  $('doctorView').classList.remove('hidden');
+  $('doctorApp').classList.remove('hidden');
   $('loading').classList.add('hidden');
   initDoctor();
 } else {
   if(key !== ADMIN_KEY){
     $('loading').innerHTML = '需要管理口令。请用 <b>?role=admin&key=你的口令</b> 打开主控台。';
   } else {
-    $('adminView').classList.remove('hidden');
+    $('adminApp').classList.remove('hidden');
     $('loading').classList.add('hidden');
     initAdmin();
   }
 }
 
-/* ================= 主控台 ================= */
+/* ================= 管理员 ================= */
 let medsCache = [];
 async function initAdmin(){
   await loadMeds();
@@ -190,10 +404,8 @@ async function initAdmin(){
 }
 function switchTab(t){
   ['med','order','link'].forEach(x=>{
-    const btn = $('tab'+x[0].toUpperCase()+x.slice(1));
-    const panel = $(x+'Panel');
-    btn.classList.toggle('active', x===t);
-    panel.classList.toggle('hidden', x!==t);
+    $('page'+x[0].toUpperCase()+x.slice(1)).classList.toggle('hidden', x!==t);
+    $('nav'+x[0].toUpperCase()+x.slice(1)).classList.toggle('active', x===t);
   });
 }
 async function loadMeds(){
@@ -201,27 +413,54 @@ async function loadMeds(){
   catch(e){ toast('加载药品失败'); console.error(e); }
 }
 function renderMeds(){
+  $('statMeds').textContent = medsCache.length;
   const kw = ($('medSearch').value||'').trim().toLowerCase();
   const list = medsCache.filter(m=>!kw || (m.name||'').toLowerCase().includes(kw));
-  $('medCount').textContent = medsCache.length;
   const box = $('medList');
-  if(!list.length){ box.innerHTML='<div class="empty">暂无药品</div>'; return; }
+  if(!list.length){ box.innerHTML='<div class="empty">暂无药品，点击右上角“+ 添加”</div>'; return; }
   box.innerHTML = list.map(m=>`
-    <div class="med-item">
-      <div class="med-title">${esc(m.name)}</div>
-      <div class="med-meta">${esc(m.spec)||'无规格'} · ${esc(m.note)||'无备注'}</div>
-      <div class="price">${money(m.price)}</div>
-      <div class="med-actions">
-        <button class="btn btn-ghost btn-sm" onclick="editMed(${m.id})">编辑</button>
-        <button class="btn btn-danger btn-sm" onclick="delMed(${m.id})">删除</button>
+    <div class="med-card">
+      <div class="med-info">
+        <div class="med-name">${esc(m.name)}</div>
+        <div class="med-spec">${esc(m.spec)||'无规格'}${m.note?' · '+esc(m.note):''}</div>
+        ${m.use_for?`<span class="tag">用途：${esc(m.use_for)}</span>`:''}
+        <div class="med-price">${money(m.price)}</div>
+      </div>
+      <div class="med-ops">
+        <button class="op-btn op-edit" onclick="openMedModal(${m.id})">编辑</button>
+        <button class="op-btn op-del" onclick="delMed(${m.id})">删除</button>
       </div>
     </div>`).join('');
 }
+function openMedModal(id){
+  $('medModal').classList.add('show');
+  if(id){
+    const m = medsCache.find(x=>x.id===id);
+    if(!m) return;
+    $('medModalTitle').textContent = '编辑药品';
+    $('editId').value = m.id;
+    $('medName').value = m.name;
+    $('medSpec').value = m.spec||'';
+    $('medPrice').value = m.price;
+    $('medUse').value = m.use_for||'';
+    $('medNote').value = m.note||'';
+  } else {
+    $('medModalTitle').textContent = '添加药品';
+    ['editId','medName','medSpec','medPrice','medUse','medNote'].forEach(x=>$(x).value='');
+  }
+}
+function closeMedModal(){ $('medModal').classList.remove('show'); }
 async function saveMed(){
-  const name=$('medName').value.trim();
+  const name = $('medName').value.trim();
   if(!name){ toast('请填写药品名称'); return; }
-  const id=$('editId').value;
-  const body={ name, spec:$('medSpec').value.trim(), price:Number($('medPrice').value)||0, note:$('medNote').value.trim() };
+  const id = $('editId').value;
+  const body = {
+    name,
+    spec: $('medSpec').value.trim(),
+    price: Number($('medPrice').value)||0,
+    use_for: $('medUse').value.trim(),
+    note: $('medNote').value.trim()
+  };
   try{
     if(id){
       await sb('meds?id=eq.'+id, { method:'PATCH', body:JSON.stringify(body) });
@@ -230,36 +469,40 @@ async function saveMed(){
       await sb('meds', { method:'POST', body:JSON.stringify(body) });
       toast('已添加');
     }
-    resetMedForm(); await loadMeds();
+    closeMedModal();
+    await loadMeds();
   }catch(e){ toast('保存失败'); console.error(e); }
 }
-function editMed(id){
-  const m=medsCache.find(x=>x.id===id); if(!m) return;
-  $('editId').value=m.id; $('medName').value=m.name; $('medSpec').value=m.spec||'';
-  $('medPrice').value=m.price; $('medNote').value=m.note||'';
-  window.scrollTo({top:0,behavior:'smooth'});
-}
 async function delMed(id){
-  if(!confirm('确定删除？')) return;
+  if(!confirm('确定删除这个药品？')) return;
   try{ await sb('meds?id=eq.'+id,{method:'DELETE'}); await loadMeds(); toast('已删除'); }
   catch(e){ toast('删除失败'); }
 }
-function resetMedForm(){ ['editId','medName','medSpec','medPrice','medNote'].forEach(x=>$(x).value=''); }
 
+let ordersCache = [];
 async function loadOrders(silent){
   try{
     const list = await sb('orders?select=*&order=id.desc');
-    $('orderCount').textContent = list.length;
-    const box=$('orderList');
+    ordersCache = list;
+    const today = todayStr();
+    $('statOrders').textContent = list.length;
+    $('statToday').textContent = list.filter(o=>{
+      const t = new Date(o.created_at);
+      const s = t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+      return s === today;
+    }).length;
+    const box = $('orderList');
     if(!list.length){ box.innerHTML='<div class="empty">还没有订单</div>'; return; }
     box.innerHTML = list.map(o=>`
-      <div class="order-item">
-        <div class="med-title">${esc(o.doctor)} ${o.phone?'· '+esc(o.phone):''}</div>
-        <div class="med-meta">${new Date(o.created_at).toLocaleString('zh-CN')}</div>
-        <div class="med-meta">${(o.items||[]).map(i=>`${esc(i.name)} ×${i.qty}`).join('，')}</div>
-        ${o.remark?`<div class="med-meta">备注：${esc(o.remark)}</div>`:''}
-        <div class="price">合计 ${money(o.total)}</div>
-        <div class="med-actions"><button class="btn btn-danger btn-sm" onclick="delOrder(${o.id})">删除</button></div>
+      <div class="order-card">
+        <div class="order-head">
+          <div class="order-doctor">${esc(o.doctor)}${o.phone?' · '+esc(o.phone):''}</div>
+          <div class="order-time">${new Date(o.created_at).toLocaleString('zh-CN')}</div>
+        </div>
+        <div class="order-items">${(o.items||[]).map(i=>`${esc(i.name)} ×${i.qty}`).join('，')}</div>
+        ${o.remark?`<div class="order-remark">备注：${esc(o.remark)}</div>`:''}
+        <div class="order-total">合计 ${money(o.total)}</div>
+        <div class="order-del"><button class="op-btn op-del" onclick="delOrder(${o.id})">删除订单</button></div>
       </div>`).join('');
   }catch(e){ if(!silent) toast('加载订单失败'); console.error(e); }
 }
@@ -284,7 +527,7 @@ function copyShareLink(){
 }
 function openShareLink(){ if(window._shareLink) window.open(window._shareLink,'_blank'); }
 
-/* ================= 医生下单 ================= */
+/* ================= 医生端 ================= */
 let docMeds = [];
 async function initDoctor(){
   try{
@@ -293,29 +536,21 @@ async function initDoctor(){
     renderDoctorMeds();
   }catch(e){ $('docMedList').innerHTML='<div class="empty">加载药品失败，请联系销售</div>'; }
 }
-async function refreshDoctorMeds(){
-  try{
-    const list = await sb('meds?select=*&order=id.asc');
-    const oldQty = {};
-    docMeds.forEach(m => { oldQty[m.id] = m.qty || 0; });
-    docMeds = list.map(m => ({...m, qty: oldQty[m.id] || 0}));
-    renderDoctorMeds();
-    updateDocSummary();
-    toast('药品已刷新');
-  }catch(e){ toast('刷新失败'); }
-}
 function renderDoctorMeds(){
-  const kw=($('docSearch').value||'').trim().toLowerCase();
+  const kw = ($('docSearch').value||'').trim().toLowerCase();
   const list = docMeds.filter(m=>!kw || (m.name||'').toLowerCase().includes(kw));
-  const box=$('docMedList');
+  const box = $('docMedList');
   if(!list.length){ box.innerHTML='<div class="empty">没有匹配的药品</div>'; return; }
   box.innerHTML = list.map(m=>{
     const i = docMeds.indexOf(m);
-    return `<div class="med-item">
-      <div class="med-title">${esc(m.name)}</div>
-      <div class="med-meta">${esc(m.spec)||'无规格'} ${m.note?'· '+esc(m.note):''}</div>
-      <div class="price">${money(m.price)}</div>
-      <div class="qty" style="margin-top:6px">
+    return `<div class="med-card">
+      <div class="med-info">
+        <div class="med-name">${esc(m.name)}</div>
+        <div class="med-spec">${esc(m.spec)||'无规格'}</div>
+        ${m.use_for?`<span class="tag">用途：${esc(m.use_for)}</span>`:''}
+        <div class="med-price">${money(m.price)}</div>
+      </div>
+      <div class="qty-control">
         <button onclick="changeQty(${i},-1)">−</button>
         <span id="qty_${i}">${m.qty}</span>
         <button onclick="changeQty(${i},1)">＋</button>
@@ -323,43 +558,48 @@ function renderDoctorMeds(){
     </div>`;
   }).join('');
 }
-function changeQty(i,d){ docMeds[i].qty=Math.max(0,docMeds[i].qty+d); $('qty_'+i).textContent=docMeds[i].qty; updateDocSummary(); }
-function updateDocSummary(){
-  const chosen=docMeds.filter(m=>m.qty>0);
-  const box=$('docSummary');
-  if(!chosen.length){ box.innerHTML='尚未选择药品'; $('docTotal').textContent='￥0.00'; return; }
-  let total=0;
-  box.innerHTML=chosen.map(m=>{ const sub=m.qty*m.price; total+=sub;
-    return `<div style="display:flex;justify-content:space-between"><span>${esc(m.name)} ×${m.qty}</span><span>${money(sub)}</span></div>`;
-  }).join('');
-  $('docTotal').textContent=money(total);
+function changeQty(i,d){
+  docMeds[i].qty = Math.max(0, docMeds[i].qty + d);
+  $('qty_'+i).textContent = docMeds[i].qty;
+  updateDocBar();
 }
+function updateDocBar(){
+  const chosen = docMeds.filter(m=>m.qty>0);
+  const total = chosen.reduce((s,m)=>s+m.qty*m.price,0);
+  $('docCount').textContent = chosen.length;
+  $('docTotal').textContent = money(total);
+}
+function openSubmitModal(){
+  if(!docMeds.some(m=>m.qty>0)){ toast('请先选择药品'); return; }
+  $('submitModal').classList.add('show');
+}
+function closeSubmitModal(){ $('submitModal').classList.remove('show'); }
 async function submitDoctorOrder(){
-  const doctor=$('docName').value.trim();
+  const doctor = $('docName').value.trim();
   if(!doctor){ toast('请填写医生姓名或诊所'); return; }
-  const chosen=docMeds.filter(m=>m.qty>0);
-  if(!chosen.length){ toast('请至少选择一种药品'); return; }
-  const total=chosen.reduce((s,m)=>s+m.qty*m.price,0);
-  const body={
+  const chosen = docMeds.filter(m=>m.qty>0);
+  const total = chosen.reduce((s,m)=>s+m.qty*m.price,0);
+  const body = {
     doctor,
-    phone:$('docPhone').value.trim(),
-    remark:$('docRemark').value.trim(),
-    items:chosen.map(m=>({name:m.name,spec:m.spec,price:m.price,qty:m.qty})),
+    phone: $('docPhone').value.trim(),
+    remark: $('docRemark').value.trim(),
+    items: chosen.map(m=>({name:m.name, spec:m.spec, price:m.price, qty:m.qty})),
     total
   };
   try{
-    await sb('orders',{method:'POST',body:JSON.stringify(body)});
+    await sb('orders', { method:'POST', body:JSON.stringify(body) });
     toast('订单已提交，销售会收到');
     pushToWechat(body);
+    closeSubmitModal();
     docMeds.forEach(m=>m.qty=0);
-    renderDoctorMeds(); updateDocSummary();
+    renderDoctorMeds(); updateDocBar();
     $('docName').value=''; $('docPhone').value=''; $('docRemark').value='';
   }catch(e){ toast('提交失败，请重试'); console.error(e); }
 }
 async function pushToWechat(order){
   if(!PUSHPLUS_TOKEN || PUSHPLUS_TOKEN === '你的pushplus_token') return;
   try{
-    const lines = order.items.map(i => `${i.name}（${i.spec||'无规格'}）×${i.qty}  ${i.price}元`).join('<br>');
+    const lines = order.items.map(i=>`${i.name}（${i.spec||'无规格'}）×${i.qty}  ${i.price}元`).join('<br>');
     const content = `医生：${order.doctor}<br>电话：${order.phone||'未填'}<br>药品：<br>${lines}<br>合计：${order.total}元<br>备注：${order.remark||'无'}`;
     await fetch('https://www.pushplus.plus/send', {
       method:'POST',
